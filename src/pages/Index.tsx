@@ -5,6 +5,7 @@ import FeaturedPhones from "@/components/FeaturedPhones";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import FeaturedMarketplace from "@/components/FeaturedMarketplace";
 import DealsSection from "@/components/DealsSection";
+import RecentlyViewed from "@/components/RecentlyViewed";
 import ValueProps from "@/components/ValueProps";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
@@ -52,6 +53,7 @@ const Index = () => {
       {activeTab === "personal" && <FeaturedProducts />}
       {activeTab === "marketplace" && <FeaturedMarketplace />}
 
+      <RecentlyViewed />
       <DealsSection />
       <ValueProps />
       <Newsletter />
