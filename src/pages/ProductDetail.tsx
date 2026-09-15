@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { trackRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { motion } from "framer-motion";
 import { ShoppingCart, ArrowLeft, Cpu, HardDrive, Camera, Monitor, Battery, Microchip } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,18 @@ const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const { addItem } = useCart();
   const phone = phones.find((p) => p.id === id);
+
+  useEffect(() => {
+    if (!phone) return;
+    trackRecentlyViewed({
+      id: phone.id,
+      name: phone.name,
+      price: getPhonePricing(phone).current,
+      image: phone.image,
+      path: `/product/${phone.id}`,
+    });
+  }, [phone]);
+
 
   if (!phone) {
     return (

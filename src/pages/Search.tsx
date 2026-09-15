@@ -8,6 +8,7 @@ import { phones } from "@/data/phones";
 import { getPhonePricing } from "@/lib/phone-pricing";
 import { personalCareProducts } from "@/data/products";
 import { marketplaceProducts } from "@/data/marketplace";
+import { searchSuggestions, searchPlaceholder } from "@/lib/search-suggestions";
 
 const SearchPage = () => {
   const [params, setParams] = useSearchParams();
@@ -51,9 +52,26 @@ const SearchPage = () => {
             value={q}
             autoFocus
             onChange={(e) => setParams({ q: e.target.value })}
-            placeholder="Search phones, serums, makeup..."
+            placeholder={searchPlaceholder}
             className="w-full pl-10 pr-4 py-3 rounded-full bg-secondary/50 border border-border text-sm focus:outline-none focus:border-primary/50"
           />
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-8">
+          <span className="text-xs text-muted-foreground self-center mr-1">Try:</span>
+          {searchSuggestions.map((s) => (
+            <button
+              key={s}
+              onClick={() => setParams({ q: s })}
+              className={`px-3 py-1 rounded-full text-xs border transition-colors ${
+                q.toLowerCase() === s.toLowerCase()
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-secondary/50 border-border text-muted-foreground hover:border-primary/50"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
         </div>
 
         {q && (

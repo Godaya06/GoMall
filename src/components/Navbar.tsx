@@ -4,6 +4,7 @@ import { Menu, X, ShoppingBag, ShoppingCart, Package, User, LogOut, Heart, Searc
 import { useOnlineStatus } from "@/offline/useOnlineStatus";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
+import { searchSuggestions, searchPlaceholder } from "@/lib/search-suggestions";
 import { useAuth } from "@/context/AuthContext";
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import {
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { totalItems, setIsOpen: openCart } = useCart();
@@ -45,16 +47,39 @@ const Navbar = () => {
 
 
 
-        <form onSubmit={submitSearch} className="hidden md:flex flex-1 max-w-md relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search all products..."
-            className="w-full pl-10 pr-4 py-2 rounded-full bg-secondary/50 border border-border text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
-          />
-        </form>
+        <div className="hidden md:flex flex-1 max-w-md relative">
+          <form onSubmit={submitSearch} className="w-full relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => window.setTimeout(() => setFocused(false), 150)}
+              placeholder={searchPlaceholder}
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-secondary/50 border border-border text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
+            />
+          </form>
+          {focused && !query.trim() && (
+            <div className="absolute top-full left-0 right-0 mt-2 p-3 rounded-2xl bg-popover border border-border shadow-lg">
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground mb-2">Popular searches</p>
+              <div className="flex flex-wrap gap-2">
+                {searchSuggestions.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => {
+                      setFocused(false);
+                      navigate(`/search?q=${encodeURIComponent(s)}`);
+                    }}
+                    className="px-3 py-1 rounded-full bg-secondary/60 border border-border text-xs hover:border-primary/50 transition-colors"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="hidden md:flex items-center gap-3 shrink-0">
           <Link to="/categories" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
