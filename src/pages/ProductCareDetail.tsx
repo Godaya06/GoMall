@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { trackRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { motion } from "framer-motion";
 import { ShoppingCart, ArrowLeft, Sparkles, Droplets, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,18 @@ const ProductCareDetail = () => {
   const { id } = useParams<{ id: string }>();
   const { addItem } = useCart();
   const product = personalCareProducts.find((p) => p.id === id);
+
+  useEffect(() => {
+    if (!product) return;
+    trackRecentlyViewed({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      path: `/care/${product.id}`,
+    });
+  }, [product]);
+
 
   if (!product) {
     return (
